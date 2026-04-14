@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ToolShare — Community Tool Library</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Google Fonts: Syne (display) + DM Sans (body) -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       LOGIN PAGE (shown first, hidden after login)
+  ════════════════════════════════════════════ -->
+  <div id="loginPage" class="login-page">
+
+    <!-- Decorative background gears -->
+    <div class="login-bg-deco" aria-hidden="true">
+      <span class="deco-gear deco-gear-1">⚙</span>
+      <span class="deco-gear deco-gear-2">⚙</span>
+      <span class="deco-gear deco-gear-3">⚙</span>
+    </div>
+
+    <div class="login-card">
+
+      <!-- Logo -->
+      <div class="login-logo">
+        <span class="login-logo-icon">⚙</span>
+        <span class="login-logo-text">ToolShare</span>
+      </div>
+      <p class="login-tagline">Your community's tool library</p>
+
+      <!-- Sample credentials hint box -->
+      <div class="creds-box">
+        <p class="creds-title">🔑 Sample Login Credentials</p>
+        <div class="creds-grid">
+          <div class="cred-group">
+            <span class="cred-role owner-tag">🔧 Owner</span>
+            <div class="cred-row"><span>Username:</span><code>owner1</code></div>
+            <div class="cred-row"><span>Password:</span><code>owner123</code></div>
+          </div>
+          <div class="cred-divider"></div>
+          <div class="cred-group">
+            <span class="cred-role borrower-tag">📦 Borrower</span>
+            <div class="cred-row"><span>Username:</span><code>borrower1</code></div>
+            <div class="cred-row"><span>Password:</span><code>borrow123</code></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" placeholder="Enter your username" autocomplete="username" required />
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label for="loginPassword">Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required />
+            <button type="button" class="pw-toggle" onclick="togglePw()" title="Show/hide password">👁</button>
+          </div>
+        </div>
+
+        <!-- Error message -->
+        <p class="login-error" id="loginError"></p>
+
+        <button type="submit" class="btn btn-primary login-btn">Login →</button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN APP (hidden until login)
+  ════════════════════════════════════════════ -->
+  <div id="appRoot" class="app-hidden">
+
+  <!-- ═══════════════════════════════════════════
+       HEADER / NAV
+  ════════════════════════════════════════════ -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⚙</span>
+        <span class="logo-text">ToolShare</span>
+      </div>
+
+      <!-- Role toggle -->
+      <div class="role-toggle" id="roleToggle">
+        <button class="role-btn active" id="ownerBtn" onclick="switchRole('owner')">
+          <span class="role-icon">🔧</span> Owner
+        </button>
+        <button class="role-btn" id="borrowerBtn" onclick="switchRole('borrower')">
+          <span class="role-icon">📦</span> Borrower
+        </button>
+      </div>
+
+      <div class="header-badge" id="roleBadge">Owner Mode</div>
+      <div class="header-user" id="headerUser"></div>
+      <button class="logout-btn" onclick="handleLogout()" title="Logout">⏻ Logout</button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN CONTENT WRAPPER
+  ════════════════════════════════════════════ -->
+  <main class="main-content">
+
+    <!-- ─── OWNER PANEL ─── -->
+    <section id="ownerPanel" class="panel active">
+
+      <!-- Tab Nav -->
+      <nav class="tab-nav">
+        <button class="tab-btn active" onclick="showTab('owner', 'addTool')">➕ Add Tool</button>
+        <button class="tab-btn" onclick="showTab('owner', 'myTools')">🔧 My Tools</button>
+        <button class="tab-btn" onclick="showTab('owner', 'requests')">📋 Borrow Requests</button>
+      </nav>
+
+      <!-- Tab: Add Tool -->
+      <div class="tab-pane active" id="owner-addTool">
+        <div class="section-header">
+          <h2>Add a New Tool</h2>
+          <p class="section-sub">Share your tools with the community</p>
+        </div>
+
+        <form class="card form-card" id="addToolForm" onsubmit="addTool(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="toolName">Tool Name *</label>
+              <input type="text" id="toolName" placeholder="e.g. Cordless Drill" required />
+            </div>
+            <div class="form-group">
+              <label for="toolCategory">Category *</label>
+              <select id="toolCategory" required>
+                <option value="">Select category…</option>
+                <option>Power Tools</option>
+                <option>Hand Tools</option>
+                <option>Garden Tools</option>
+                <option>Measuring Tools</option>
+                <option>Cleaning Equipment</option>
+                <option>Ladders & Scaffolding</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="toolCondition">Condition *</label>
+              <select id="toolCondition" required>
+                <option value="">Select condition…</option>
+                <option>Excellent</option>
+                <option>Good</option>
+                <option>Fair</option>
+                <option>Needs TLC</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label for="toolDesc">Description *</label>
+              <textarea id="toolDesc" rows="3" placeholder="Describe the tool, any accessories included, usage tips…" required></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Tool</button>
+            <button type="reset" class="btn btn-ghost">Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab: My Tools -->
+      <div class="tab-pane" id="owner-myTools">
+        <div class="section-header">
+          <h2>My Tools</h2>
+          <p class="section-sub">All tools you have listed</p>
+        </div>
+        <div id="ownerToolsList" class="tool-grid"></div>
+      </div>
+
+      <!-- Tab: Borrow Requests -->
+      <div class="tab-pane" id="owner-requests">
+        <div class="section-header">
+          <h2>Borrow Requests</h2>
+          <p class="section-sub">Approve or reject incoming requests</p>
+        </div>
+        <div id="ownerRequestsList" class="requests-list"></div>
+      </div>
+
+    </section>
+
+    <!-- ─── BORROWER PANEL ─── -->
+    <section id="borrowerPanel" class="panel">
+
+      <!-- Tab Nav -->
+      <nav class="tab-nav">
+        <button class="tab-btn active" onclick="showTab('borrower', 'browse')">🔍 Browse Tools</button>
+        <button class="tab-btn" onclick="showTab('borrower', 'myBorrows')">📦 My Borrows</button>
+      </nav>
+
+      <!-- Tab: Browse Tools -->
+      <div class="tab-pane active" id="borrower-browse">
+        <div class="section-header">
+          <h2>Available Tools</h2>
+          <p class="section-sub">Find and request tools from your community</p>
+        </div>
+
+        <!-- Search & Filter bar -->
+        <div class="filter-bar card">
+          <input type="text" id="searchInput" placeholder="🔍  Search by name or description…" oninput="renderBrowse()" />
+          <select id="filterCategory" onchange="renderBrowse()">
+            <option value="">All Categories</option>
+            <option>Power Tools</option>
+            <option>Hand Tools</option>
+            <option>Garden Tools</option>
+            <option>Measuring Tools</option>
+            <option>Cleaning Equipment</option>
+            <option>Ladders & Scaffolding</option>
+            <option>Other</option>
+          </select>
+          <select id="filterStatus" onchange="renderBrowse()">
+            <option value="">All Status</option>
+            <option value="Available">Available</option>
+            <option value="Borrowed">Borrowed</option>
+          </select>
+        </div>
+
+        <div id="borrowerToolsList" class="tool-grid"></div>
+      </div>
+
+      <!-- Tab: My Borrows -->
+      <div class="tab-pane" id="borrower-myBorrows">
+        <div class="section-header">
+          <h2>My Borrow History</h2>
+          <p class="section-sub">Track your current and past borrows</p>
+        </div>
+        <div id="borrowerHistory" class="requests-list"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ═══════════════════════════════════════════
+       REQUEST MODAL
+  ════════════════════════════════════════════ -->
+  <div class="modal-overlay" id="requestModal" onclick="closeModal(event)">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeRequestModal()">✕</button>
+      <h3 class="modal-title">Request to Borrow</h3>
+      <p class="modal-tool-name" id="modalToolName"></p>
+
+      <form id="requestForm" onsubmit="submitRequest(event)">
+        <input type="hidden" id="requestToolId" />
+
+        <div class="form-group">
+          <label for="borrowerName">Your Name *</label>
+          <input type="text" id="borrowerName" placeholder="Enter your name" required />
+        </div>
+        <div class="form-grid two-col">
+          <div class="form-group">
+            <label for="startDate">Start Date *</label>
+            <input type="date" id="startDate" required />
+          </div>
+          <div class="form-group">
+            <label for="endDate">End Date *</label>
+            <input type="date" id="endDate" required />
+          </div>
+        </div>
+        <p class="modal-hint" id="dateError"></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Send Request</button>
+          <button type="button" class="btn btn-ghost" onclick="closeRequestModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast"></div>
+
+  </div><!-- /#appRoot -->
+
+  <script src="script.js"></script>
+</body>
+</html>
